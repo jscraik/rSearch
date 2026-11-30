@@ -51,8 +51,8 @@ tasks:
     status: completed
 ```
 
-This update covers documentation only. Existing implementation and release
-evidence above retains its original scope and dates.
+This task updates the public README onboarding and records the documentation
+tasks. It does not add implementation or release evidence.
 
 Validation scope: repository commands and file links were checked. Environment
 and maintainer-only gates that could not run are recorded in the PR handoff;
