@@ -287,7 +287,7 @@ npm run build
 node dist/cli.js --help
 ```
 
-The last command prints the CLI help from your checkout. See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete review and validation requirements.
+The last command prints the CLI help from your checkout. For additional contribution guidance, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Doc requirements
 
