@@ -95,18 +95,21 @@ The changelog follows [Keep a Changelog](https://keepachangelog.com/) format:
    failed, fix the cause before retrying preparation.
 2. If the push landed, avoid another bump. Verify the tag points to the
    release commit directly after the triggering SHA and matches the
-   package version. Check that no publisher is queued or running and
-   confirm the version is absent from npm.
-3. If only dispatch failed, retry that job. If preparation stopped after
-   the push and before dispatch, set `tag` to the verified tag and run
-   this command from the repository to publish it.
+   package version. Set `tag` to that verified tag, including the leading
+   `v`. Check that no publisher is queued or running.
+3. Run `npm view "@brainwav/rsearch@${tag#v}" version`. If it returns the
+   version, stop. Retry only after confirming the version is absent.
+   A connection or authentication error cannot establish that.
+4. If only dispatch failed, retry that job. If preparation stopped after
+   the push and before dispatch, run this command from the repository.
 
 ```bash
 gh workflow run release.yml --ref "$tag"
 ```
 
-Check the resulting **Release to NPM** run and confirm the published
-version with `npm view @brainwav/rsearch version`.
+Check the resulting **Release to NPM** run. Confirm that
+`npm view "@brainwav/rsearch@${tag#v}" version` now returns the version
+from the tag without its leading `v`.
 
 ### Changelog Issues
 
