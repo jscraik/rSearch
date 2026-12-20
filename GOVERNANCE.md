@@ -121,7 +121,8 @@ Fix:
 
 - Standards mapping: CommonMark structure, accessibility (descriptive links),
   governance clarity.
-- Vale passed on 2026-12-20 with zero errors and warnings.
+- `vale GOVERNANCE.md docs/release-policy.md` passed on 2026-12-20
+  with zero errors and zero warnings.
 - On 2026-12-20, Codex checked the release exception against the
   `prepare` job and confirmed which files it stages for the atomic push.
 - Deviations: None.

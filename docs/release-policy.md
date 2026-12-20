@@ -75,7 +75,8 @@ documented in `CHANGELOG.md`.
 ## Evidence bundle
 
 - Standards mapping: CommonMark structure, release documentation best practices.
-- Vale passed on 2026-12-20 with zero errors and warnings.
+- `vale GOVERNANCE.md docs/release-policy.md` passed on 2026-12-20
+  with zero errors and zero warnings.
 - On 2026-12-20, Codex checked the release checklist against both workflows,
   including the tag dispatch and the publisher's version check.
 - Deviations: None.

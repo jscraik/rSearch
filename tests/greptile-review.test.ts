@@ -37,6 +37,8 @@ async function runReview(body?: string, override = {}) {
 	const env = {
 		HEAD_SHA: "a".repeat(40),
 		PR_NUMBER: "88",
+		REPO_OWNER: "jscraik",
+		REPO_NAME: "rSearch",
 		MIN_MERGE_SCORE: analyze.env.MIN_MERGE_SCORE,
 	};
 	const run = (script: string, vars: object) =>
@@ -74,6 +76,10 @@ describe("Greptile review reporting", () => {
 	])("reports %s even beyond the first page", async (body, conclusion) => {
 		const { create, core, github } = await runReview(body);
 		expect(github.paginate).toHaveBeenCalledOnce();
+		expect(github.paginate).toHaveBeenCalledWith(
+			github.rest.issues.listComments,
+			{ owner: "jscraik", repo: "rSearch", issue_number: 88, per_page: 100 },
+		);
 		expect(create).toHaveBeenCalledWith(
 			expect.objectContaining({
 				conclusion,
