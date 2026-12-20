@@ -4,47 +4,37 @@ This document outlines the automated release process for @brainwav/rsearch.
 
 ## Automated Release Workflows
 
-### 1. Manual Release (Recommended)
+### 1. Manual Release
 
-Trigger a release manually with full control:
+Pushing a `vX.Y.Z` tag starts **Release to NPM**. The tag must match the
+version in the tagged commit's `package.json`. For an existing unpublished
+tag, follow [Release Failed](#release-failed) before dispatching manually.
+Dispatch publishes the tagged package immediately after checks pass.
 
-```bash
-# Go to GitHub Actions → Release workflow → Run workflow
-# Choose version type: patch, minor, or major
-# Optionally run as dry-run first
-```
+Running the workflow on a branch skips publication. To inspect a package
+locally, run `npm run build` and `npm pack --dry-run --ignore-scripts`.
 
 ### 2. Auto Release (Conventional Commits)
 
-Automatic releases based on conventional commit messages:
+Pushes to `main` that change `src/**`, `package.json` or `package-lock.json`
+trigger Auto Release. It checks commit subjects since the last tag and
+selects the largest matching bump. With no tag it checks the last week.
 
 - `feat:` → minor version bump
 - `fix:`, `perf:` → patch version bump  
 - `feat!:`, `fix!:`, or `BREAKING CHANGE` → major version bump
 
-### 3. Local Release
-
-For manual local releases:
-
-```bash
-# Patch release (0.1.0 → 0.1.1)
-npm run release
-
-# Minor release (0.1.0 → 0.2.0)  
-npm run release:minor
-
-# Major release (0.1.0 → 1.0.0)
-npm run release:major
-```
+If no subject matches, Auto Release skips preparation. It also skips
+release commits containing `chore: release v` in the latest subject.
 
 ## What Happens During Release
 
-1. **CI Checks**: Run tests, linting, and build
-2. **Version Bump**: Update package.json version
-3. **Changelog Update**: Move unreleased changes to new version section
-4. **Git Operations**: Commit, tag, and push changes
-5. **NPM Publish**: Publish to npm registry with provenance
-6. **GitHub Release**: Create release with changelog notes
+1. Auto Release runs type checks, tests and the build.
+2. It bumps the package and lockfile versions and updates the changelog.
+3. It pushes the release commit and tag together, then dispatches
+   `release.yml` on that tag.
+4. The publisher checks the version, repeats the quality checks and
+   publishes to npm with provenance.
 
 ## Conventional Commits
 
@@ -101,10 +91,22 @@ The changelog follows [Keep a Changelog](https://keepachangelog.com/) format:
 
 ### Release Failed
 
-- Check GitHub Actions logs
-- Verify NPM_TOKEN is valid
-- Ensure all CI checks pass
-- Check for merge conflicts
+1. Check the failed job and the remote branch and tag. If the push
+   failed, fix the cause before retrying preparation.
+2. If the push landed, avoid another bump. Verify the tag points to the
+   release commit directly after the triggering SHA and matches the
+   package version. Check that no publisher is queued or running and
+   confirm the version is absent from npm.
+3. If only dispatch failed, retry that job. If preparation stopped after
+   the push and before dispatch, set `tag` to the verified tag and run
+   this command from the repository to publish it.
+
+```bash
+gh workflow run release.yml --ref "$tag"
+```
+
+Check the resulting **Release to NPM** run and confirm the published
+version with `npm view @brainwav/rsearch version`.
 
 ### Changelog Issues
 
