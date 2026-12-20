@@ -46,6 +46,17 @@
     "blockForcePushes": true,
     "requireLinearHistory": true,
     "requirePullRequest": true,
+    "releaseCommitException": {
+      "branch": "main",
+      "workflow": ".github/workflows/auto-release.yml",
+      "job": "prepare",
+      "credential": "GITHUB_TOKEN",
+      "afterChecksPass": true,
+      "commitCount": 1,
+      "subject": "chore: release <tag>",
+      "atomicPushWithMatchingTag": true,
+      "allowedPaths": ["package.json", "package-lock.json", "CHANGELOG.md"]
+    },
     "requiredApprovingReviewCount": 1,
     "dismissStaleReviewsOnPush": true,
     "requireConversationResolution": true,

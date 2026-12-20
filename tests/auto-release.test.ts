@@ -50,9 +50,13 @@ describe("Auto Release", () => {
 		expect(release.on.push.tags).toEqual(["v*.*.*"]);
 		const build = release.jobs.build;
 		expect(build.if).toBe("startsWith(github.ref, 'refs/tags/v')");
-		expect(JSON.stringify(build.steps)).toContain("GITHUB_REF_NAME");
-		expect(JSON.stringify(build.steps)).toContain(
-			"npm publish --access public --provenance",
+		const commands = build.steps.map((step: { run?: string }) => step.run);
+		const verify = commands.indexOf(
+			`test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"`,
 		);
+		expect(verify).toBeGreaterThanOrEqual(0);
+		expect(
+			commands.indexOf("npm publish --access public --provenance"),
+		).toBeGreaterThan(verify);
 	});
 });

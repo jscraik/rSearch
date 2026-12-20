@@ -91,8 +91,21 @@ The changelog follows [Keep a Changelog](https://keepachangelog.com/) format:
 
 ### Release Failed
 
-1. Check the failed job and the remote branch and tag. If the push
-   failed, fix the cause before retrying preparation.
+1. Check the failed job, remote branch and tag. If the atomic push
+   failed because `main` advanced, it sent neither the commit nor the tag.
+   A rerun uses the old SHA and fails again. Check for a newer release
+   commit, tag or active run before starting another preparation.
+   - If the later push touched `src/**`, `package.json` or
+     `package-lock.json`, follow its Auto Release run.
+   - Other paths do not trigger preparation. Merge the next reviewed
+     change to a qualifying path from current `main`. For example, a PR
+     correcting package metadata in `package.json` starts a fresh run
+     on merge. Leave the version unchanged. The run checks all subjects
+     since the last tag, including the original change. If no qualifying
+     change is ready, wait. There is no manual preparation trigger.
+   - Stop here if no tag landed. For other push failures, retry only
+     after fixing the cause and confirming the triggering SHA still
+     matches the tip of `main`.
 2. If the push landed, avoid another bump. Verify the tag points to the
    release commit directly after the triggering SHA and matches the
    package version. Set `tag` to that verified tag, including the leading
