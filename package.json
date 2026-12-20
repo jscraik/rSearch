@@ -67,7 +67,7 @@
   "homepage": "https://github.com/jscraik/rSearch#readme",
   "dependencies": {
     "cheerio": "^1.2.0",
-    "fast-xml-parser": "^5.9.3",
+    "fast-xml-parser": "^5.12.1",
     "pdf-parse": "^2.4.5",
     "yargs": "^18.0.0",
     "zod": "^4.4.3"
@@ -87,10 +87,12 @@
     "yaml": "2.8.3"
   },
   "overrides": {
-    "basic-ftp": "^6.0.1",
+    "basic-ftp": "^6.2.4",
+    "css-what": "8.1.0",
     "fast-xml-builder": "^1.2.0",
     "ip-address": "^10.2.0",
-    "minimatch": "^10.2.1",
+    "katex": "0.19.1",
+    "minimatch": "6.2.3",
     "re2js": "2.8.7",
     "rollup": "^4.59.0"
   }

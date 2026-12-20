@@ -18,9 +18,15 @@ Last updated: 2026-02-23
 
 ### Added
 
+- Pull requests and merge groups now run an OSV audit of `package-lock.json` alongside npm audit.
+
 ### Changed
 
+- Updated the XML parser, Vite and transitive dependencies to address advisories.
+
 ### Fixed
+
+- Aligned the CodeQL actions so analysis uses the same release as initialization and autobuild.
 
 ## [0.1.6] - 2026-02-23
 
