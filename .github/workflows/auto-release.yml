@@ -10,7 +10,10 @@ on:
 
 concurrency:
     group: auto-release-${{ github.ref }}
-    cancel-in-progress: true
+    cancel-in-progress: false
+
+permissions:
+    contents: read
 
 jobs:
     check-changes:
@@ -65,28 +68,62 @@ jobs:
                     echo "No release-worthy changes detected"
                   fi
 
-    auto-release:
+    prepare:
         needs: check-changes
         if: needs.check-changes.outputs.should_release == 'true'
         runs-on: ubuntu-latest
         permissions:
-            actions: write
             contents: write
-            id-token: write
+        outputs:
+            tag: ${{ steps.release.outputs.tag }}
         steps:
-            - name: Trigger release workflow
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: "22.12.0"
+                  package-manager-cache: false
+            - run: npm ci
+            - run: npm run prepublishOnly
+            - run: git diff --exit-code
+            - name: Bump version and push the release commit and tag together
+              id: release
+              env:
+                  VERSION_TYPE: ${{ needs.check-changes.outputs.release_type }}
+              run: |
+                    case "$VERSION_TYPE" in
+                        patch|minor|major) ;;
+                        *) exit 1 ;;
+                    esac
+                    # The local postversion hook pushes all tags. Publish just this one.
+                    tag=$(npm version "$VERSION_TYPE" --ignore-scripts --no-git-tag-version)
+                    npm run changelog:update
+                    git config user.name 'github-actions[bot]'
+                    git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+                    git add package.json package-lock.json CHANGELOG.md
+                    git commit -m "chore: release $tag"
+                    git tag "$tag"
+                    git push --atomic origin HEAD:refs/heads/main "refs/tags/$tag"
+                    echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+    # GITHUB_TOKEN pushes do not start tag workflows. Dispatch on the tag
+    # so npm provenance identifies the release commit, even on a retry.
+    auto-release:
+        needs: prepare
+        runs-on: ubuntu-latest
+        permissions:
+            actions: write
+        steps:
+            - name: Request release
               uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+              env:
+                  RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
               with:
                   script: |
                       await github.rest.actions.createWorkflowDispatch({
                         owner: context.repo.owner,
                         repo: context.repo.repo,
                         workflow_id: 'release.yml',
-                        ref: 'main',
-                        inputs: {
-                          version_type: '${{ needs.check-changes.outputs.release_type }}',
-                          dry_run: 'false'
-                        }
+                        ref: process.env.RELEASE_TAG
                       });
 
-                      console.log(`Triggered ${context.payload.inputs?.release_type || 'patch'} release`);
+                      console.log(`Requested release for ${process.env.RELEASE_TAG}`);
