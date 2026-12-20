@@ -102,6 +102,12 @@ jobs:
                     git add package.json package-lock.json CHANGELOG.md
                     git commit -m "chore: release $tag"
                     git tag "$tag"
+                    # If the push lands but this job fails before dispatch, do not
+                    # bump again. Verify the remote tag points to the release
+                    # commit directly after GITHUB_SHA, check no publisher is
+                    # running and confirm this version is absent from npm.
+                    # Set tag to that verified tag and run from this repository:
+                    # gh workflow run release.yml --ref "$tag"
                     git push --atomic origin HEAD:refs/heads/main "refs/tags/$tag"
                     echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
