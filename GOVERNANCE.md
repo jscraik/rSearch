@@ -121,6 +121,7 @@ Fix:
 
 - Standards mapping: CommonMark structure, accessibility (descriptive links),
   governance clarity.
-- Automated checks: vale run on 2026-01-07 (0 errors, 0 warnings).
-- Review artifact: Self-review completed on 2026-01-07.
+- Vale passed on 2026-12-20 with zero errors and warnings.
+- On 2026-12-20, Codex checked the release exception against the
+  `prepare` job and confirmed which files it stages for the atomic push.
 - Deviations: None.

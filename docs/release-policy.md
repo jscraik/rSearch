@@ -75,6 +75,7 @@ documented in `CHANGELOG.md`.
 ## Evidence bundle
 
 - Standards mapping: CommonMark structure, release documentation best practices.
-- Automated checks: vale run on 2026-01-07 (0 errors, 0 warnings).
-- Review artifact: Self-review completed on 2026-01-07.
+- Vale passed on 2026-12-20 with zero errors and warnings.
+- On 2026-12-20, Codex checked the release checklist against both workflows,
+  including the tag dispatch and the publisher's version check.
 - Deviations: None.
