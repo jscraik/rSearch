@@ -84,14 +84,15 @@ jobs:
             const repo = process.env.REPO_NAME;
 
             // Fetch comments on the PR
-            const comments = await github.rest.issues.listComments({
+            const comments = await github.paginate(github.rest.issues.listComments, {
               owner,
               repo,
-              issue_number: prNumber
+              issue_number: prNumber,
+              per_page: 100
             });
 
             // Find Greptile's review comments (most recent first)
-            const greptileComments = comments.data
+            const greptileComments = comments
               .filter(c => c.user.login === 'greptile[bot]' || c.user.login === 'greptile')
               .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
@@ -169,7 +170,7 @@ jobs:
 
             console.log(`Analysis complete: status=${status}, score=${scoreOutput}`);
 
-      - name: Create check run
+      - name: Report Greptile feedback
         env:
           HEAD_SHA: ${{ steps.context.outputs.head_sha }}
           STATUS: ${{ steps.analyze.outputs.status }}
@@ -189,22 +190,17 @@ jobs:
             const found = process.env.FOUND;
             const commentUrl = process.env.COMMENT_URL;
 
-            if (status === 'pending') {
-              // Waiting for Greptile - create a neutral check that doesn't block merge
-              // The check will be updated when Greptile posts a review (triggers via issue_comment)
-              await github.rest.checks.create({
-                owner,
-                repo,
-                name: 'Greptile Review',
-                head_sha: headSha,
-                status: 'completed',
-                conclusion: 'neutral',
-                output: {
-                  title: 'Greptile Review Pending',
-                  summary: 'Greptile has not yet reviewed this PR. The check will update automatically when Greptile posts a review. Merge is allowed but Greptile review is still expected.'
-                }
-              });
-              console.log('Created neutral check run - waiting for Greptile');
+            if (status === 'pending' && found === 'false') {
+              // Keep the waiting notice attached to this job. A separate check
+              // with the same name can be assigned to an unrelated suite.
+              const message = 'Greptile has not reviewed this PR yet. No approval was recorded.';
+              core.notice(message);
+              await core.summary.addHeading('Greptile review pending').addRaw(message).write();
+              return;
+            }
+
+            if (found !== 'true' || !['success', 'failure'].includes(status)) {
+              core.setFailed('Missing or inconsistent Greptile review result');
               return;
             }
 
