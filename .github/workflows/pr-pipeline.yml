@@ -448,6 +448,11 @@ jobs:
       - name: Run audit
         run: npm run audit
 
+  osv-audit:
+    uses: jscraik/.github/.github/workflows/dependency-audit.yml@d8a8924dc00760eab16b64eabcdf970be181fd61
+    permissions:
+      contents: read
+
   check:
     name: check
     runs-on: ubuntu-latest
