@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and adheres to Semantic Versioning.
 
-Last updated: 2026-02-23
+Last updated: 2026-12-31
 
 ## Doc requirements
 
@@ -18,6 +18,14 @@ Last updated: 2026-02-23
 - Required approvals: 1 maintainer.
 
 ## [Unreleased]
+
+### Added
+
+### Changed
+
+### Fixed
+
+## [0.1.7] - 2026-12-31
 
 ### Added
 
