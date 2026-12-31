@@ -35,7 +35,7 @@
     "docs:style:changed": "bash scripts/check-doc-style.sh",
     "test:related": "bash scripts/check-related-tests.sh",
     "semgrep:changed": "bash scripts/check-semgrep-changed.sh",
-    "docs:check-links": "markdown-link-check *.md docs/*.md",
+    "docs:check-links": "linkinator --markdown *.md docs/*.md",
     "docs:api": "typedoc",
     "prepublishOnly": "npm run ci",
     "preversion": "git branch --show-current | grep -q '^main$' || (echo 'Releases must occur on main' && exit 1) && npm run prepublishOnly",
@@ -66,8 +66,8 @@
   },
   "homepage": "https://github.com/jscraik/rSearch#readme",
   "dependencies": {
-    "cheerio": "^1.2.0",
     "fast-xml-parser": "^5.12.1",
+    "parse5": "8.1.1",
     "pdf-parse": "^2.4.5",
     "yargs": "^18.0.0",
     "zod": "^4.4.3"
@@ -76,7 +76,7 @@
     "@biomejs/biome": "^2.4.10",
     "@types/node": "^25.3.0",
     "@types/yargs": "^17.0.35",
-    "markdown-link-check": "^3.14.2",
+    "linkinator": "8.1.0",
     "markdownlint-cli2": "^0.24.0",
     "tsx": "^4.21.0",
     "typedoc": "^0.28.17",
@@ -94,6 +94,9 @@
     "katex": "0.19.1",
     "minimatch": "6.2.3",
     "re2js": "2.8.7",
-    "rollup": "^4.59.0"
+    "rollup": "^4.59.0",
+    "linkinator": {
+      "glob": "15.0.14"
+    }
   }
 }
