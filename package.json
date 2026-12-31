@@ -35,7 +35,7 @@
     "docs:style:changed": "bash scripts/check-doc-style.sh",
     "test:related": "bash scripts/check-related-tests.sh",
     "semgrep:changed": "bash scripts/check-semgrep-changed.sh",
-    "docs:check-links": "linkinator --markdown *.md docs/*.md",
+    "docs:check-links": "linkinator --markdown --check-fragments *.md docs/*.md",
     "docs:api": "typedoc",
     "prepublishOnly": "npm run ci",
     "preversion": "git branch --show-current | grep -q '^main$' || (echo 'Releases must occur on main' && exit 1) && npm run prepublishOnly",
