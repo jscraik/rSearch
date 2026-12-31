@@ -10,8 +10,8 @@ coverage of your changes.
 For staged Markdown, ensure the working files match the index, then run
 `env -u CI_BASE_SHA -u CI_HEAD_SHA npm run check`. For committed changes, use a
 clean checkout at the PR head. Replace BASE_SHA with the PR base commit and run
-`CI_BASE_SHA=BASE_SHA CI_HEAD_SHA=HEAD bash scripts/docs-lint.sh`. Both modes
-lint working files. Exit 0 confirms command completion.
+`CI_BASE_SHA=BASE_SHA CI_HEAD_SHA=HEAD npm run check`. Both modes lint working
+files. Exit 0 confirms command completion.
 
 For significant work, record task IDs and dependencies in the [plan
 graph](.agent/PLANS.md) so contributors can see which steps are blocked.
