@@ -1,4 +1,4 @@
-import { load } from "cheerio";
+import { parse, type DefaultTreeAdapterTypes as Html } from "parse5";
 import { RateLimiter } from "./rateLimiter.js";
 import { VERSION } from "../version.js";
 
@@ -90,6 +90,39 @@ const parseCategoryHeading = (text: string): { id: string; name: string } | null
 const normalizeGroupName = (text: string): string =>
   text.replace(/\s+/g, " ").trim();
 
+// Traverse iteratively so nested markup cannot exhaust the call stack.
+function* descendants(root: Html.ParentNode): Generator<Html.ChildNode> {
+  const pending = [...root.childNodes].reverse();
+  while (pending.length) {
+    const node = pending.pop()!;
+    yield node;
+    if ("childNodes" in node) {
+      for (let i = node.childNodes.length - 1; i >= 0; i--) pending.push(node.childNodes[i]);
+    }
+  }
+}
+
+const elements = (root: Html.ParentNode): Html.Element[] =>
+  Array.from(descendants(root)).filter((node): node is Html.Element => "tagName" in node);
+
+const textContent = (root: Html.Element): string =>
+  Array.from(descendants(root), node => "value" in node ? node.value : "").join("");
+
+const heading = (node: Html.Element): boolean => node.tagName === "h2" || node.tagName === "h4";
+
+function followingDescription(element: Html.Element): string {
+  if (!element.parentNode) return "";
+  const siblings = element.parentNode.childNodes;
+  const parts: string[] = [];
+  for (let i = siblings.indexOf(element) + 1; i < siblings.length; i++) {
+    const node = siblings[i];
+    if (!("tagName" in node)) continue;
+    if (heading(node)) break;
+    parts.push(textContent(node));
+  }
+  return parts.join("").replace(/\s+/g, " ").trim();
+}
+
 /**
  * Parses arXiv taxonomy HTML into structured data.
  *
@@ -104,15 +137,19 @@ const normalizeGroupName = (text: string): string =>
  * @public
  */
 export const parseTaxonomyHtml = (html: string, sourceUrl: string): TaxonomyResult => {
-  const $ = load(html);
-  const scope = $("#content").length ? $("#content") : $("main").length ? $("main") : $("body");
+  const doc = parse(html);
+  const nodes = elements(doc);
+  const scope = nodes.find(node => node.attrs.some(attr => attr.name === "id" && attr.value === "content"))
+    ?? nodes.find(node => node.tagName === "main")
+    ?? nodes.find(node => node.tagName === "body")
+    ?? doc;
 
   const groups = new Map<string, TaxonomyCategory[]>();
   let currentGroup = "";
 
-  scope.find("h2, h4").each((_, element) => {
+  elements(scope).filter(heading).forEach(element => {
     const tag = element.tagName.toLowerCase();
-    const text = $(element).text();
+    const text = textContent(element);
 
     if (tag === "h2") {
       const groupName = normalizeGroupName(text);
@@ -135,11 +172,7 @@ export const parseTaxonomyHtml = (html: string, sourceUrl: string): TaxonomyResu
         return;
       }
 
-      const description = $(element)
-        .nextUntil("h2, h4")
-        .text()
-        .replace(/\s+/g, " ")
-        .trim();
+      const description = followingDescription(element);
 
       const category: TaxonomyCategory = {
         id: parsed.id,
