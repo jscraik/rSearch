@@ -3,13 +3,11 @@
 <!-- AGENT-FIRST-PLANS:START -->
 ## Plan Contract (Agent-first)
 
-All significant implementation plans MUST use task graphs with explicit dependencies.
+All significant implementation plans MUST use task graphs with explicit
+dependencies.
 
-Validation command:
-
-```bash
-python3 /Users/jamiecraik/.codex/scripts/plan-graph-lint.py .agent/PLANS.md
-```
+Before starting a plan, check that every task has a unique ID, each dependency
+names a task in the graph and no chain leads back to its starting task.
 
 Valid sample plan:
 
