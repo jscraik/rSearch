@@ -11,18 +11,6 @@
       "action": "created"
     },
     {
-      "path": ".greptile/config.json",
-      "action": "created"
-    },
-    {
-      "path": ".greptile/files.json",
-      "action": "created"
-    },
-    {
-      "path": ".greptile/rules.md",
-      "action": "created"
-    },
-    {
       "path": ".github/workflows/pr-pipeline.yml",
       "action": "created"
     },
